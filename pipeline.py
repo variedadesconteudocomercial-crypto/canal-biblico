@@ -51,6 +51,11 @@ LIVROS = {
 IGNORAR = {"f", "x", "fe", "h", "toc", "s", "mt", "ms", "r", "id", "rem"}
 SAIDA = Path("saida")
 
+# limites de tamanho da reflexao (palavras) para manter o Short no tempo certo
+PALAVRAS_MIN, PALAVRAS_MAX = 50, 70
+# erros temporarios do Gemini: vale repetir; os demais (400, 403, 404...) falham na hora
+STATUS_REPETIVEIS = {429, 500, 502, 503, 504}
+
 
 def carregar_biblia(arquivo):
     cache = Path(".cache") / arquivo
@@ -101,7 +106,7 @@ def texto_do_versiculo(raiz, livro, capitulo, inicio, fim):
 def gerar_reflexao(idioma, referencia, versiculo, tema):
     pedido = (
         f"Escreva em {idioma['nome']} uma reflexao crista curta sobre {referencia}: \"{versiculo}\". "
-        f"Tema: {tema}. Entre 50 e 70 palavras, tom acolhedor, aplicada ao dia a dia. "
+        f"Tema: {tema}. Entre {PALAVRAS_MIN} e {PALAVRAS_MAX} palavras, tom acolhedor, aplicada ao dia a dia. "
         "Respeite o contexto da passagem. Nao cite outros versiculos, nao prometa cura nem dinheiro, "
         "nao fale de politica, nao peca doacoes. "
         "Responda em JSON com as chaves 'titulo' (ate 60 caracteres) e 'reflexao'."
@@ -118,6 +123,12 @@ def gerar_reflexao(idioma, referencia, versiculo, tema):
             r.raise_for_status()
             dados = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
             return dados["titulo"].strip(), dados["reflexao"].strip()
+        except requests.HTTPError as e:
+            if e.response is None or e.response.status_code not in STATUS_REPETIVEIS:
+                # chave invalida, modelo errado etc.: repetir nao adianta
+                raise RuntimeError(f"Gemini recusou a chamada: {e}")
+            erro = e
+            time.sleep(20 * (tentativa + 1))
         except (requests.RequestException, KeyError, ValueError, IndexError) as e:
             erro = e
             time.sleep(20 * (tentativa + 1))
@@ -239,8 +250,9 @@ def main():
     segredos = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
     if modo == "publicar" and not all(os.environ.get(s) for s in segredos):
         return print(f"Canal {canal} sem segredos do YouTube, pulando")
-    if not os.environ.get("GEMINI_API_KEY"):
-        sys.exit("Falta o segredo GEMINI_API_KEY")
+    for s in ("GEMINI_API_KEY", "GEMINI_MODELO"):
+        if not os.environ.get(s):
+            sys.exit(f"Falta o segredo ou variavel {s}")
 
     idioma = IDIOMAS[canal]
     lista = json.loads(Path("versiculos.json").read_text(encoding="utf-8"))
@@ -256,7 +268,15 @@ def main():
     versiculo = texto_do_versiculo(carregar_biblia(idioma["arquivo"]), livro, int(cap),
                                    int(ini), int(fim or ini))
     referencia = f"{LIVROS[canal][livro]} {cap}:{versos}"
-    titulo, reflexao = gerar_reflexao(idioma, referencia, versiculo, item["tema"])
+
+    # ate 3 tentativas para a reflexao ficar no tamanho certo
+    for _ in range(3):
+        titulo, reflexao = gerar_reflexao(idioma, referencia, versiculo, item["tema"])
+        if PALAVRAS_MIN <= len(reflexao.split()) <= PALAVRAS_MAX:
+            break
+    else:
+        sys.exit(f"Reflexao fora de {PALAVRAS_MIN}-{PALAVRAS_MAX} palavras apos 3 tentativas "
+                 f"(ultima: {len(reflexao.split())})")
 
     SAIDA.mkdir(exist_ok=True)
     fala = f"{versiculo} {reflexao} {idioma['final']}"
