@@ -67,8 +67,7 @@ jobs:
       - run: pip install -q -r requirements.txt
 
       - name: Gerar e publicar
-        run: python pipeline.py
-
+        run:  python ajustes.py
       - name: Guardar video de teste
         if: env.MODO == 'testar'
         uses: actions/upload-artifact@v4
