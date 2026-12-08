@@ -2,7 +2,7 @@ name: publicar-biblia
 
 on:
   schedule:
-    - cron: "17 3-23/6 * * *"
+    - cron: "17 9,21 * * *"
   workflow_dispatch:
     inputs:
       canal:
