@@ -1,8 +1,10 @@
 name: publicar-biblia
 
 on:
-  schedule:
-    - cron: "17 9,21 * * *"
+  # Horarios automaticos: o cron-job.org chama este workflow (o agendamento do GitHub atrasa
+  # e pula execucoes). Ele envia {"ref":"main","inputs":{"canal":"pt","modo":"publicar"}}.
+  # schedule:
+  #   - cron: "17 9,21 * * *"
   workflow_dispatch:
     inputs:
       canal:
@@ -11,9 +13,9 @@ on:
         options: [pt, en, es, todos]
         default: pt
       modo:
-        description: "testar ou publicar"
+        description: "testar (so gera o video), publicar ou validar (confere a planilha)"
         type: choice
-        options: [testar, publicar]
+        options: [testar, publicar, validar]
         default: testar
 
 permissions:
@@ -32,12 +34,14 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-      canal: [pt]
+        canal: [pt]
     env:
       CANAL: ${{ matrix.canal }}
       SO_CANAL: ${{ inputs.canal || 'todos' }}
       MODO: ${{ inputs.modo || 'publicar' }}
       PRIVACIDADE: ${{ vars.PRIVACIDADE || 'private' }}
+      PLANILHA_ID: ${{ vars.PLANILHA_ID || '1E4gpjBqxcXb7xPUqrCTuc4rUOCNNQIEEZJZU_ogqa0Q' }}
+      PLANILHA_ABA: ${{ vars.PLANILHA_ABA || '0' }}
       GEMINI_MODELO: ${{ vars.GEMINI_MODELO || 'gemini-flash-latest' }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
@@ -45,36 +49,51 @@ jobs:
       YT_CLIENT_SECRET: ${{ secrets[format('YT_{0}_CLIENT_SECRET', matrix.canal)] }}
       YT_REFRESH_TOKEN: ${{ secrets[format('YT_{0}_REFRESH_TOKEN', matrix.canal)] }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref_name }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Instalar ffmpeg e fonte
+        if: env.MODO != 'validar'
         run: |
           mkdir -p "$HOME/ffmpeg" "$HOME/.local/share/fonts"
           curl -fsSL --retry 3 https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz \
             | tar -xJ -C "$HOME/ffmpeg" --strip-components=1
           echo "$HOME/ffmpeg/bin" >> "$GITHUB_PATH"
+          # fonte fixada num commit do repositorio oficial (nao muda sozinha)
           curl -fsSL --retry 3 -o "$HOME/.local/share/fonts/Montserrat-ExtraBold.ttf" \
-            https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-ExtraBold.ttf
+            https://raw.githubusercontent.com/JulietaUla/Montserrat/555facfb2a18c72c3c0380f0d9c0f060453a9058/fonts/ttf/Montserrat-ExtraBold.ttf
           fc-cache -f > /dev/null
 
       - run: pip install -q -r requirements.txt
 
+      - name: Conferir a planilha
+        if: env.MODO == 'validar'
+        run: python validar_versiculos.py
+
       - name: Gerar e publicar
+        if: env.MODO != 'validar'
         run: python ajustes.py
 
       - name: Guardar video de teste
         if: env.MODO == 'testar'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: video-${{ matrix.canal }}
           path: saida/
+          if-no-files-found: ignore
+
+      - name: Guardar relatorio da planilha
+        if: always() && env.MODO == 'validar'
+        uses: actions/upload-artifact@v5
+        with:
+          name: relatorio-versiculos
+          path: relatorio_versiculos.txt
           if-no-files-found: ignore
 
       - name: Salvar historico
@@ -86,5 +105,5 @@ jobs:
           git add estado
           git diff --cached --quiet && exit 0
           git commit -m "historico ${CANAL}"
-          git pull --rebase
-          git push
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
