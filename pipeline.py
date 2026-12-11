@@ -27,26 +27,33 @@ IDIOMAS = {
            "voz": "es-MX-JorgeNeural", "credito": "Reina-Valera 1909 (dominio público)",
            "final": "Que Dios bendiga tu día.", "tags": "#shorts #biblia #fe"},
 }
-LIVROS = {
-    "pt": {"JOS": "Josué", "PSA": "Salmos", "PRO": "Provérbios", "ECC": "Eclesiastes", "ISA": "Isaías",
-           "JER": "Jeremias", "LAM": "Lamentações", "MIC": "Miqueias", "NAM": "Naum", "MAT": "Mateus",
-           "JHN": "João", "ROM": "Romanos", "1CO": "1 Coríntios", "2CO": "2 Coríntios", "GAL": "Gálatas",
-           "EPH": "Efésios", "PHP": "Filipenses", "COL": "Colossenses", "1TH": "1 Tessalonicenses",
-           "2TI": "2 Timóteo", "HEB": "Hebreus", "JAS": "Tiago", "1PE": "1 Pedro", "1JN": "1 João",
-           "REV": "Apocalipse"},
-    "en": {"JOS": "Joshua", "PSA": "Psalm", "PRO": "Proverbs", "ECC": "Ecclesiastes", "ISA": "Isaiah",
-           "JER": "Jeremiah", "LAM": "Lamentations", "MIC": "Micah", "NAM": "Nahum", "MAT": "Matthew",
-           "JHN": "John", "ROM": "Romans", "1CO": "1 Corinthians", "2CO": "2 Corinthians",
-           "GAL": "Galatians", "EPH": "Ephesians", "PHP": "Philippians", "COL": "Colossians",
-           "1TH": "1 Thessalonians", "2TI": "2 Timothy", "HEB": "Hebrews", "JAS": "James",
-           "1PE": "1 Peter", "1JN": "1 John", "REV": "Revelation"},
-    "es": {"JOS": "Josué", "PSA": "Salmos", "PRO": "Proverbios", "ECC": "Eclesiastés", "ISA": "Isaías",
-           "JER": "Jeremías", "LAM": "Lamentaciones", "MIC": "Miqueas", "NAM": "Nahúm", "MAT": "Mateo",
-           "JHN": "Juan", "ROM": "Romanos", "1CO": "1 Corintios", "2CO": "2 Corintios", "GAL": "Gálatas",
-           "EPH": "Efesios", "PHP": "Filipenses", "COL": "Colosenses", "1TH": "1 Tesalonicenses",
-           "2TI": "2 Timoteo", "HEB": "Hebreos", "JAS": "Santiago", "1PE": "1 Pedro", "1JN": "1 Juan",
-           "REV": "Apocalipsis"},
+# nome dos 66 livros em cada idioma (codigos USFX usados na planilha, ex.: PSA 23:1)
+_NOMES = {
+    "GEN": ('Gênesis', 'Genesis', 'Génesis'), "EXO": ('Êxodo', 'Exodus', 'Éxodo'), "LEV": ('Levítico', 'Leviticus', 'Levítico'),
+    "NUM": ('Números', 'Numbers', 'Números'), "DEU": ('Deuteronômio', 'Deuteronomy', 'Deuteronomio'), "JOS": ('Josué', 'Joshua', 'Josué'),
+    "JDG": ('Juízes', 'Judges', 'Jueces'), "RUT": ('Rute', 'Ruth', 'Rut'), "1SA": ('1 Samuel', '1 Samuel', '1 Samuel'),
+    "2SA": ('2 Samuel', '2 Samuel', '2 Samuel'), "1KI": ('1 Reis', '1 Kings', '1 Reyes'), "2KI": ('2 Reis', '2 Kings', '2 Reyes'),
+    "1CH": ('1 Crônicas', '1 Chronicles', '1 Crónicas'), "2CH": ('2 Crônicas', '2 Chronicles', '2 Crónicas'), "EZR": ('Esdras', 'Ezra', 'Esdras'),
+    "NEH": ('Neemias', 'Nehemiah', 'Nehemías'), "EST": ('Ester', 'Esther', 'Ester'), "JOB": ('Jó', 'Job', 'Job'),
+    "PSA": ('Salmos', 'Psalm', 'Salmos'), "PRO": ('Provérbios', 'Proverbs', 'Proverbios'), "ECC": ('Eclesiastes', 'Ecclesiastes', 'Eclesiastés'),
+    "SNG": ('Cânticos', 'Song of Songs', 'Cantares'), "ISA": ('Isaías', 'Isaiah', 'Isaías'), "JER": ('Jeremias', 'Jeremiah', 'Jeremías'),
+    "LAM": ('Lamentações', 'Lamentations', 'Lamentaciones'), "EZK": ('Ezequiel', 'Ezekiel', 'Ezequiel'), "DAN": ('Daniel', 'Daniel', 'Daniel'),
+    "HOS": ('Oseias', 'Hosea', 'Oseas'), "JOL": ('Joel', 'Joel', 'Joel'), "AMO": ('Amós', 'Amos', 'Amós'),
+    "OBA": ('Obadias', 'Obadiah', 'Abdías'), "JON": ('Jonas', 'Jonah', 'Jonás'), "MIC": ('Miqueias', 'Micah', 'Miqueas'),
+    "NAM": ('Naum', 'Nahum', 'Nahúm'), "HAB": ('Habacuque', 'Habakkuk', 'Habacuc'), "ZEP": ('Sofonias', 'Zephaniah', 'Sofonías'),
+    "HAG": ('Ageu', 'Haggai', 'Hageo'), "ZEC": ('Zacarias', 'Zechariah', 'Zacarías'), "MAL": ('Malaquias', 'Malachi', 'Malaquías'),
+    "MAT": ('Mateus', 'Matthew', 'Mateo'), "MRK": ('Marcos', 'Mark', 'Marcos'), "LUK": ('Lucas', 'Luke', 'Lucas'),
+    "JHN": ('João', 'John', 'Juan'), "ACT": ('Atos', 'Acts', 'Hechos'), "ROM": ('Romanos', 'Romans', 'Romanos'),
+    "1CO": ('1 Coríntios', '1 Corinthians', '1 Corintios'), "2CO": ('2 Coríntios', '2 Corinthians', '2 Corintios'), "GAL": ('Gálatas', 'Galatians', 'Gálatas'),
+    "EPH": ('Efésios', 'Ephesians', 'Efesios'), "PHP": ('Filipenses', 'Philippians', 'Filipenses'), "COL": ('Colossenses', 'Colossians', 'Colosenses'),
+    "1TH": ('1 Tessalonicenses', '1 Thessalonians', '1 Tesalonicenses'), "2TH": ('2 Tessalonicenses', '2 Thessalonians', '2 Tesalonicenses'), "1TI": ('1 Timóteo', '1 Timothy', '1 Timoteo'),
+    "2TI": ('2 Timóteo', '2 Timothy', '2 Timoteo'), "TIT": ('Tito', 'Titus', 'Tito'), "PHM": ('Filemom', 'Philemon', 'Filemón'),
+    "HEB": ('Hebreus', 'Hebrews', 'Hebreos'), "JAS": ('Tiago', 'James', 'Santiago'), "1PE": ('1 Pedro', '1 Peter', '1 Pedro'),
+    "2PE": ('2 Pedro', '2 Peter', '2 Pedro'), "1JN": ('1 João', '1 John', '1 Juan'), "2JN": ('2 João', '2 John', '2 Juan'),
+    "3JN": ('3 João', '3 John', '3 Juan'), "JUD": ('Judas', 'Jude', 'Judas'), "REV": ('Apocalipse', 'Revelation', 'Apocalipsis'),
 }
+LIVROS = {c: {k: v[i] for k, v in _NOMES.items()} for i, c in enumerate(("pt", "en", "es"))}
+
 # elementos que nao fazem parte do texto biblico (notas, titulos etc.)
 IGNORAR = {"f", "x", "fe", "h", "toc", "s", "mt", "ms", "r", "id", "rem"}
 SAIDA = Path("saida")
@@ -55,6 +62,59 @@ SAIDA = Path("saida")
 PALAVRAS_MIN, PALAVRAS_MAX = 50, 70
 # erros temporarios do Gemini: vale repetir; os demais (400, 403, 404...) falham na hora
 STATUS_REPETIVEIS = {429, 500, 502, 503, 504}
+
+
+PLANILHA_ID = os.environ.get("PLANILHA_ID", "").strip()
+PLANILHA_ABA = os.environ.get("PLANILHA_ABA", "0").strip() or "0"
+# status da planilha que deixam a linha na fila; qualquer outro (ex.: "pular") tira a linha
+STATUS_NA_FILA = {"", "pendente"}
+
+
+def carregar_lista():
+    """Versiculos na ordem de publicacao: [{"ref", "tema", "categoria"}].
+
+    Com PLANILHA_ID le a planilha do Google (compartilhada como "qualquer pessoa com o link
+    pode ver"); sem ela, usa o versiculos.json do repositorio.
+    """
+    if not PLANILHA_ID:
+        return json.loads(Path("versiculos.json").read_text(encoding="utf-8"))
+    import csv
+    import io
+    if os.environ.get("PLANILHA_ARQUIVO"):  # so para testes locais
+        texto = Path(os.environ["PLANILHA_ARQUIVO"]).read_text(encoding="utf-8")
+    else:
+        url = (f"https://docs.google.com/spreadsheets/d/{PLANILHA_ID}/export"
+               f"?format=csv&gid={PLANILHA_ABA}")
+        r = requests.get(url, timeout=60)
+        if r.status_code != 200 or "text/csv" not in r.headers.get("Content-Type", ""):
+            sys.exit("Nao consegui ler a planilha. Confira se ela esta compartilhada como "
+                     "'Qualquer pessoa com o link: Leitor' e se PLANILHA_ID esta certo "
+                     f"(resposta {r.status_code})")
+        texto = r.content.decode("utf-8-sig")
+    linhas = list(csv.DictReader(io.StringIO(texto)))
+    if not linhas or "ref" not in linhas[0] or "tema" not in linhas[0]:
+        sys.exit("A planilha precisa das colunas 'ref' e 'tema' na primeira linha")
+    if "ordem" in linhas[0]:
+        def ordem(l):
+            try:
+                return float(l["ordem"])
+            except (TypeError, ValueError):
+                return float("inf")
+        linhas.sort(key=ordem)
+    lista, vistos = [], set()
+    for n, l in enumerate(linhas, start=2):
+        ref = (l.get("ref") or "").strip()
+        if not ref or (l.get("status") or "").strip().lower() not in STATUS_NA_FILA:
+            continue
+        m = re.match(r"(\S+) (\d+):(\d+)(?:-(\d+))?$", ref)
+        if not m or m.group(1) not in LIVROS["pt"] or ref in vistos:
+            print(f"Planilha: linha {n} ignorada ({ref!r}: formato, livro ou repetida)")
+            continue
+        vistos.add(ref)
+        lista.append({"ref": ref, "tema": (l.get("tema") or "").strip() or "reflexao",
+                      "categoria": (l.get("categoria") or "").strip()})
+    print(f"Planilha: {len(lista)} versiculos na fila")
+    return lista
 
 
 def carregar_biblia(arquivo):
@@ -103,6 +163,11 @@ def texto_do_versiculo(raiz, livro, capitulo, inicio, fim):
     return re.sub(r"\s+", " ", "".join(partes)).replace("¶", "").strip()
 
 
+def cota_diaria(texto):
+    """429 por cota do dia (so volta amanha) x 429 por minuto (vale esperar e repetir)."""
+    return any(s in texto for s in ("PerDay", "per day", "per-day", "daily"))
+
+
 def gerar_reflexao(idioma, referencia, versiculo, tema):
     pedido = (
         f"Escreva em {idioma['nome']} uma reflexao crista curta sobre {referencia}: \"{versiculo}\". "
@@ -124,6 +189,8 @@ def gerar_reflexao(idioma, referencia, versiculo, tema):
             dados = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
             return dados["titulo"].strip(), dados["reflexao"].strip()
         except requests.HTTPError as e:
+            if e.response is not None and e.response.status_code == 429 and cota_diaria(e.response.text):
+                raise RuntimeError(f"Gemini sem cota hoje para {os.environ['GEMINI_MODELO']}")
             if e.response is None or e.response.status_code not in STATUS_REPETIVEIS:
                 # chave invalida, modelo errado etc.: repetir nao adianta
                 raise RuntimeError(f"Gemini recusou a chamada: {e}")
@@ -248,20 +315,23 @@ def main():
     if so not in ("todos", canal):
         return print(f"Canal {canal} nao selecionado")
     segredos = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
-    if modo == "publicar" and not all(os.environ.get(s) for s in segredos):
-        return print(f"Canal {canal} sem segredos do YouTube, pulando")
+    faltam = [s for s in segredos if not os.environ.get(s)]
+    if modo == "publicar" and faltam:
+        sys.exit(f"Canal {canal}: faltam os segredos {', '.join(f'YT_{canal.upper()}{s[2:]}' for s in faltam)} "
+                 "(Settings > Secrets and variables > Actions)")
     for s in ("GEMINI_API_KEY", "GEMINI_MODELO"):
         if not os.environ.get(s):
             sys.exit(f"Falta o segredo ou variavel {s}")
 
     idioma = IDIOMAS[canal]
-    lista = json.loads(Path("versiculos.json").read_text(encoding="utf-8"))
+    lista = carregar_lista()
     arq_estado = Path("estado") / f"{canal}.json"
     usados = json.loads(arq_estado.read_text()) if arq_estado.exists() else []
     pendentes = [v for v in lista if v["ref"] not in usados]
     if not pendentes:
-        sys.exit("Todos os versiculos foram usados. Acrescente novos em versiculos.json")
+        sys.exit("Todos os versiculos foram usados. Acrescente novas linhas na planilha")
     item = pendentes[0]
+    print(f"Versiculo: {item['ref']} | {item.get('categoria') or '-'} | {item['tema']}")
 
     livro, cap, versos = re.match(r"(\S+) (\d+):([\d-]+)$", item["ref"]).groups()
     ini, _, fim = versos.partition("-")

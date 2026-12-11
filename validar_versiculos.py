@@ -1,12 +1,14 @@
-"""Junta novos_versiculos.json ao versiculos.json (se existir) e confere se cada
-referencia existe nas tres Biblias (pt, en, es).
+"""Confere se cada referencia da lista existe nas tres Biblias (pt, en, es).
 
-Com REMOVER=sim, regrava versiculos.json ja mesclado e sem as referencias invalidas.
+Com PLANILHA_ID confere a planilha do Google (so leitura: corrija la o que aparecer no relatorio).
+Sem ela, junta novos_versiculos.json ao versiculos.json e, com REMOVER=sim, regrava o
+versiculos.json ja mesclado e sem as referencias invalidas.
 Gera relatorio_versiculos.txt com o resultado.
 """
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
 import pipeline as p
@@ -15,10 +17,11 @@ LIMITE_CARACTERES = 450  # versiculos mais longos que isso deixam o Short compri
 
 
 def main():
-    lista = json.loads(Path("versiculos.json").read_text(encoding="utf-8"))
+    planilha = bool(p.PLANILHA_ID)
+    lista = p.carregar_lista()
     mesclados = 0
     arq_novos = Path("novos_versiculos.json")
-    if arq_novos.exists():
+    if not planilha and arq_novos.exists():
         existentes = {i.get("ref") for i in lista}
         for item in json.loads(arq_novos.read_text(encoding="utf-8")):
             if item.get("ref") not in existentes:
@@ -69,7 +72,10 @@ def main():
     Path("relatorio_versiculos.txt").write_text(relatorio, encoding="utf-8")
     print(relatorio)
 
-    if os.environ.get("REMOVER") == "sim" and (invalidos or mesclados):
+    if planilha:
+        if invalidos:
+            sys.exit("\nCorrija ou marque como 'pular' na planilha as referencias invalidas acima")
+    elif os.environ.get("REMOVER") == "sim" and (invalidos or mesclados):
         Path("versiculos.json").write_text(
             json.dumps(validos, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"\nversiculos.json regravado com {len(validos)} itens")
