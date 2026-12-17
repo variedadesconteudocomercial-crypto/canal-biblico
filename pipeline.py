@@ -206,7 +206,7 @@ async def narrar(texto, voz, destino):
     import edge_tts
 
     palavras = []
-    com = edge_tts.Communicate(texto, voz, rate="-5%", boundary="WordBoundary")
+    com = edge_tts.Communicate(texto, voz, rate="-12%", pitch="-8Hz", boundary="WordBoundary")
     with open(destino, "wb") as audio:
         async for parte in com.stream():
             if parte["type"] == "audio":
