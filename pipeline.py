@@ -300,7 +300,7 @@ def publicar(video, titulo, descricao, canal):
     inicio = requests.post(
         "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
         headers={**auth, "X-Upload-Content-Type": "video/mp4"}, json=meta, timeout=60)
-        if not inicio.ok:
+    if not inicio.ok:
         sys.exit(f"YouTube recusou ({inicio.status_code}): {inicio.text}")
     with open(video, "rb") as f:
         envio = requests.put(inicio.headers["Location"], data=f,
